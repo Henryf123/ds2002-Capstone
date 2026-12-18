@@ -31,7 +31,7 @@ response.raise_for_status()
 print(response.json())
 ```
 
-The API reads the uploaded SQLite database in read-only mode; it makes no requests to ESPN or Torvik. Its data does not automatically refresh. **December 18 refresh status:** the repository database and Colab now include December 18 ratings; updating the live PythonAnywhere database is pending reauthentication, so the public deployment currently still serves December 17 ratings. After rebuilding the pipeline, update the database on PythonAnywhere and reload the website.
+The API reads the uploaded SQLite database in read-only mode; it makes no requests to ESPN or Torvik. Its data does not automatically refresh. **December 18 refresh status:** the repository, Colab, and PythonAnywhere now use the refreshed database with December 18 ratings. The deployed file SHA256 matches both repository copies (`199bde85fa0472deb734d3a9b79b50c5aea859b31302e3ead6baf69b89d2ce8b`), passed SQLite integrity checks, and retains a deployment backup as `acc.before-1218-refresh.db`. Section 6 was rerun: all five public routes returned HTTP 200, all 18 team records reported December 18 ratings, error cases returned 404/400/422, and chart 4 was regenerated from public JSON. After rebuilding the pipeline, update the database on PythonAnywhere and reload the website.
 
 Labels use average opponent Barthag 0.5 as the average-Division-I threshold. A strong record means win percentage at least 0.75. Labels describe the current sample rather than establish causation.
 
@@ -81,7 +81,6 @@ The PythonAnywhere deployment uses `/home/cayc16/my_fastapi/main.py` and the adj
 
 ## Final submission items still to complete
 
-- Finish synchronizing the December 18 database refresh to PythonAnywhere after reauthentication, then rerun section 6 against the updated public API.
 - Have a teammate who did not write the API independently run the public API calls and chart 4.
 - Complete the five reflection paragraphs in notebook section 7, with all members contributing.
 - Add the recorded presentation link to notebook section 8 and this README. The recording must include every member and run no longer than eight minutes.
