@@ -79,8 +79,4 @@ Open http://127.0.0.1:8000/docs. The database path is resolved relative to `main
 
 The PythonAnywhere deployment uses `/home/cayc16/my_fastapi/main.py` and the adjacent `acc.db`. The prior application was backed up as `main.before-capstone.py`.
 
-## Final submission items still to complete
-
-- Have a teammate who did not write the API independently run the public API calls and chart 4.
-- Complete the five reflection paragraphs in notebook section 7, with all members contributing.
-- Add the recorded presentation link to notebook section 8 and this README. The recording must include every member and run no longer than eight minutes.
+Video: https://drive.google.com/file/d/1OdqBV7vUvxM92O7B1O-AI1S1v1Frac6j/view?usp=sharing
