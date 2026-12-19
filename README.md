@@ -79,4 +79,35 @@ Open http://127.0.0.1:8000/docs. The database path is resolved relative to `main
 
 The PythonAnywhere deployment uses `/home/cayc16/my_fastapi/main.py` and the adjacent `acc.db`. The prior application was backed up as `main.before-capstone.py`.
 
-Video: https://drive.google.com/file/d/1OdqBV7vUvxM92O7B1O-AI1S1v1Frac6j/view?usp=sharing
+## Reflection
+
+• The crosswalk. Which names failed to match, how did you fix them, and what would have happened to your answers if one ACC school had gone unmatched? 
+
+Before manual mappings, 11 ESPN names did not match Torvik: Adams State, American University, Grambling, Long Island University, Loyola Maryland, Miami, Ole Miss, SE Louisiana, Texas A&M-Corpus Christi, UAlbany and UConn. Our name-cleaning function (lowercasing, "&" to "and", "St." to "State", stripped punctuation) ran first and could not resolve these. We mapped ten by hand in a MANUAL_FIXES dictionary to their Torvik names: American, Grambling St., LIU, Loyola MD, Miami FL, Mississippi, Southeastern Louisiana, Texas A&M Corpus Chris, Albany and Connecticut. Printing the unmatched list before and after showed it drop from 11 names to one. Adams State stayed unmatched on purpose, since it is a Division II school with no Torvik rating, and borrowing another team's rating would have invented data. Its games stayed in the data with a missing opponent rating.
+
+Miami was the only ACC school that failed the automatic match, because ESPN's "Miami" is not Torvik's "Miami FL". The other fixes mattered too, as they restored ratings for 11 ACC team-games, including games against UConn (Barthag 0.939) and Ole Miss (0.920). Without them, those opponents would have counted as unrated, and two ACC schedules would have looked easier than they were. The Grambling fix created the only game Q6 could test.
+
+“What would have happened if an ACC school went unmatched?”
+
+An unmatched ACC school would have damaged our answers without producing any error. Miami's 13 games would have silently dropped out of every query that joins to ratings. Q1, Q2 and Q4 would have covered 17 teams and lost the team with the third-best efficiency margin (+26.9), and the API's /teams route would have shown Miami with no rating. In Q1, games against the missing school would also have been counted as non-Division I games for other ACC teams, which could hide a real mismatch with Torvik's records. In Q2, those games would have appeared as unrated opponents, so every ACC team that played it would have averaged over fewer games. Because none of this raises an error, we added assertions that exactly 18 ACC schools have a Torvik name and that no Torvik name is matched twice. If either fails, the pipeline stops.
+
+• A pipeline decision. Choose one decision, such as how you handled unrated opponents, how you estimated possessions, or how you assigned game dates. What else could you have done, and how might your results have changed?
+
+We retained games against unrated opponents but excluded missing ratings from the average opponent Barthag. California played 12 games, including Adams State, so its record includes all 12 while its opponent-strength average uses 11 rated opponents. If we had given Adams State a Barthag of zero, California's average opponent Barthag would have fallen from 0.531 to 0.487, and its schedule rank would have dropped from 10th to 13th of 18, based on one game against a team with no rating at all. Dropping the entire game would also change California’s record, scoring totals, and efficiency calculations. Keeping the game and reporting the missing-rating count preserves the observed results while making the limitation visible.
+
+• Trust. If your pipeline ran automatically every morning for the rest of the season, what would break first, and how would you find out?
+
+The first problem would probably be outdated Torvik data. Since we use saved CSV files to avoid the HTTP 403 error, the pipeline might run successfully without actually collecting new ratings. Another problem is that the snapshot date (December 18) and the game cutoff date (December 17) are fixed in our code. Running the notebook every day would not necessarily update our data or add new games. The API could also become outdated because we have to manually upload a new acc.db file to PythonAnywhere and reload the website. To catch these problems, we could check whether the latest rating snapshot is from the current day and whether the latest game is more than two days old. We could also set up an automatic check of the /teams endpoint to make sure the API is using the latest data. In addition, we would monitor failed requests, unmatched team names, duplicate records, and unexpected changes in row counts. Changes to ESPN's response format could also cause problems with our code. These checks would help us identify problems early instead of assuming that everything is working just because the notebook runs without errors.
+
+• Your numbers and Torvik's. Describe a place where your own calculation and Torvik's rating told different stories. Which did you believe, and why?
+
+Louisville illustrates why records and ratings can tell different stories. It was 8-4, tied 15th among ACC teams by win percentage, but fourth in adjusted efficiency margin at +23.1. Our opponent-strength calculation also placed Louisville’s schedule first, with an average opponent Barthag of 0.688. Its raw efficiency margin was only +11.9. For comparing underlying performance across different schedules, we gave more weight to the adjusted rating, while treating the record as the correct description of actual wins and losses. Neither measure guarantees future results. Most of Louisville's gap is on defense, as our raw numbers show 104.2 points allowed per 100 possessions, against Torvik's adjusted 97.8. Syracuse is the mirror image, at +27.5 raw and only +14.5 adjusted, against the weakest schedule in the conference (0.396). We found this pattern across all 18 teams, the gap between raw and adjusted margin has a correlation of -0.84 with average opponent Barthag. Raw efficiency does not account for differences in opponent strength, while Torvik's adjusted ratings help reduce this bias. We hold this loosely, because 11 to 13 games is a small sample.
+
+• Teamwork. How did your team divide the work, and what would you change with another week?
+
+Our team divided the work by splitting it into multiple parts. Such as for example a team member completing the data cleaning. While another did transform, while another did the questions. Overall we divided the work in equal parts where each team member did around the same amount of work to prevent one team member from doing all the work for the project. This allowed us to work efficiently and effectively, however an issue that did arise with this was how much the current work required the previous works such as transform and data cleaning. If we were given another week we would have made a better schedule in particular for transform and data cleaning as we struggled with getting a working schedule that allowed us to get the cleaning and transformation done in a timely manner. 
+
+
+## Presentation Video
+
+- Recorded team presentation: https://drive.google.com/file/d/1OdqBV7vUvxM92O7B1O-AI1S1v1Frac6j/view?usp=sharing
